@@ -120,7 +120,7 @@ categories:
             description: "Professional screen replacement with warranty"
             tiers:
               - label: "Premium Soft OLED"
-                price: "175"
+                price: "200"
               - label: "Used genuine screen (£340–£365 subject to availability)"
                 price: "Varies"
               - label: "Official Apple Screen"
@@ -156,7 +156,7 @@ categories:
             description: "Professional screen replacement with warranty"
             tiers:
               - label: "Premium Soft OLED"
-                price: "210"
+                price: "200"
               - label: "Used genuine screen (£365–£385 subject to availability)"
                 price: "Varies"
               - label: "Official Apple Screen"
@@ -252,7 +252,7 @@ categories:
             description: "Professional screen replacement with warranty"
             tiers:
               - label: "Premium Soft OLED"
-                price: "215"
+                price: "205"
               - label: "Used original screen"
                 price: "Varies"
               - label: "Official Apple Screen"
@@ -313,6 +313,8 @@ categories:
           - name: "Screen Replacement"
             description: "Professional screen replacement with warranty"
             tiers:
+              - label: "Premium Soft OLED"
+                price: "185"
               - label: "Used original screen"
                 price: "varies"
               - label: "Official Apple Screen"
