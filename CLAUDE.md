@@ -23,3 +23,32 @@ Follow these when working on this project:
 - **Keep it simple.** Prefer straightforward, elegant solutions. Avoid hacks, unnecessary abstractions, and overengineering. Three similar lines beats a premature abstraction.
 - **Fix bugs end-to-end.** When the path to root cause is clear, investigate and fix properly rather than patching symptoms.
 - **Learn from corrections.** When Dan corrects your approach, remember why so you don't repeat the same mistake.
+
+---
+
+## Updating Repair Prices (must do both steps)
+
+Prices live in `src/data/repairs.yaml`. Every price row's **Book** button deep-links to the separate shop
+(`shop.dannstarr.co.uk/book/<category>/<device>/<repair>/<tier>`, repo `TechFath3r/DSEWebstore`,
+local checkout `../DSEWebstore`). The shop only accepts slugs it finds in its own copy of the catalogue,
+`DSEWebstore/data/repair-booking-catalogue.json`. If you update the YAML but not the shop's copy, new or
+renamed rows show a Book button that lands on "This repair isn't available to book online".
+
+1. **Edit `src/data/repairs.yaml`** (on an up-to-date `main`). Use the existing structure: a `price`, `tiers`
+   (`label` + `price`), or `quote: true`. Re-use existing tier labels where they mean the same thing
+   (e.g. "Used original screen"). Booking slugs come from the repair name and tier label, so renaming a
+   repair or tier changes its link too.
+2. **Check:** `npm test` and `npm run build` must pass. The build fails on duplicate booking slugs.
+3. **Regenerate the catalogue for the shop**, with the booking base URL set so `bookingUrl` is filled in:
+   ```bash
+   cd ../DSEWebstore && git checkout main && git pull --ff-only && cd ../ClaudeDSE
+   PUBLIC_BOOKING_BASE_URL=https://shop.dannstarr.co.uk/book npm run build
+   python3 -m json.tool --indent 2 --no-ensure-ascii dist/repair-booking-catalogue.json > ../DSEWebstore/data/repair-booking-catalogue.json
+   truncate -s -1 ../DSEWebstore/data/repair-booking-catalogue.json   # file has no trailing newline
+   ```
+   Check `git -C ../DSEWebstore diff`: it should show only your changes plus `generatedAt`.
+   Anything else means the shop copy had drifted. Look into it before committing.
+4. **Push both repos to `main`** (each deploys automatically): ClaudeDSE → GitHub Pages, DSEWebstore → the shop.
+   Use matching commit messages, e.g. "Add X" / "Add X booking option".
+5. **Verify live** once both deploys finish: open the new row's Book link
+   (`https://shop.dannstarr.co.uk/book/<bookingSlug>`). It should show "Book your repair" with the right price.
