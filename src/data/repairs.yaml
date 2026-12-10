@@ -2555,16 +2555,20 @@ categories:
             price: "10"
           - name: "Screen Replacement"
             description: "Professional screen replacement with warranty"
-            quote: true
+            tiers:
+              - label: "Official Google Screen"
+                price: "160"
           - name: "Battery Replacement"
             description: "Restore your battery life"
-            quote: true
+            tiers:
+              - label: "Official Google Battery"
+                price: "75"
           - name: "Charging Port Repair (USB-C)"
             description: "USB-C charging port replacement"
-            quote: true
+            price: "75"
           - name: "Back Glass Repair"
             description: "Rear glass replacement"
-            quote: true
+            price: "65"
           - name: "Camera Repair"
             description: "Front or rear camera replacement"
             quote: true
