@@ -6,7 +6,8 @@ import Breadcrumb from '@components/shared/Breadcrumb.astro';
 import PriceDisplay from '@components/repairs/PriceDisplay.astro';
 import { getAllCategories, hasDevices } from '@/lib/repairs';
 import type { Category, Device } from '@/lib/repairs';
-import { getRepairBookingOptions } from '@/lib/booking';
+import { getRepairBookingOptions, slugify } from '@/lib/booking';
+import { consoleHdmiModels } from '@/lib/console-hdmi';
 
 export function getStaticPaths() {
   const categories = getAllCategories();
@@ -39,11 +40,19 @@ const bookingCtx = {
   deviceSlug: device.slug,
   deviceName: device.name,
 };
+const hdmiRepair = category.slug === 'game-consoles'
+  ? device.repairs.find((repair) => slugify(repair.name) === 'hdmi-port-repair')
+  : undefined;
+const hdmi = hdmiRepair ? consoleHdmiModels.find((model) => model.slug === device.slug) : undefined;
+const hdmiBooking = hdmiRepair ? getRepairBookingOptions(hdmiRepair, bookingCtx)[0] : undefined;
+const diagnosisUrl = 'https://app.repairkeeper.co.uk/enquire/dannstarr-electronics';
 ---
 
 <PageLayout
-  title={`${device.name} Repairs`}
-  description={`Professional ${device.name} repairs including screen replacements, battery swaps, and more. No fix, no fee. Warranty included.`}
+  title={hdmi ? `${hdmi.name} HDMI Port Repair near Spalding` : `${device.name} Repairs`}
+  description={hdmi
+    ? `Book ${hdmi.name} HDMI port replacement in Pinchbeck, near Spalding. If your console shows no signal and the port looks intact, book a diagnosis.`
+    : `Professional ${device.name} repairs including screen replacements, battery swaps, and more. No fix, no fee. Warranty included.`}
 >
   <Section>
     <Breadcrumb items={[
@@ -55,12 +64,29 @@ const bookingCtx = {
     <div class="max-w-3xl mx-auto">
       <div class="text-center mb-10 reveal">
         <h1 class="font-(family-name:--font-heading) text-3xl sm:text-4xl font-extrabold text-(--color-text-primary) mb-3">
-          {device.name} <span class="text-(--color-brand)">Repairs</span>
+          {hdmi?.name ?? device.name} <span class="text-(--color-brand)">{hdmi ? 'HDMI Port Repair' : 'Repairs'}</span>
         </h1>
         <p class="text-(--color-text-secondary)">
-          Professional repairs with warranty. Most repairs completed same day.
+          {hdmi?.intro ?? 'Professional repairs with warranty. Most repairs completed same day.'}
         </p>
       </div>
+
+      {hdmi && (
+        <section aria-label="HDMI repair booking" class="mb-8 rounded-xl bg-(--color-bg-secondary)/50 p-5 sm:p-6">
+          <h2 class="font-(family-name:--font-heading) text-xl font-bold text-(--color-text-primary)">No picture or “No signal”?</h2>
+          <p class="mt-2 text-sm leading-relaxed text-(--color-text-secondary)">
+            A blank screen doesn’t always mean the port is faulty. If the socket looks intact and you’re not sure what’s wrong, book a diagnosis first.
+          </p>
+          <div class="mt-4 flex flex-wrap gap-3">
+            {hdmiBooking?.bookingUrl && (
+              <Button href={hdmiBooking.bookingUrl} external>Book HDMI port repair</Button>
+            )}
+            <Button href={diagnosisUrl} variant={hdmiBooking?.bookingUrl ? 'outline' : 'primary'} external>
+              Book a diagnosis
+            </Button>
+          </div>
+        </section>
+      )}
 
       <!-- Pricing table -->
       <div class="reveal">
@@ -100,6 +126,18 @@ const bookingCtx = {
           <p class="mt-1">All repairs include a warranty. Prices may vary depending on condition.</p>
         </div>
       </div>
+
+      {hdmi?.video && (
+        <section aria-labelledby="hdmi-video-title" class="mt-8 rounded-xl bg-(--color-bg-secondary)/50 p-5 sm:p-6">
+          <h2 id="hdmi-video-title" class="font-(family-name:--font-heading) text-xl font-bold text-(--color-text-primary)">
+            Watch us replace an Xbox Series S HDMI port
+          </h2>
+          <p class="mt-2 text-sm leading-relaxed text-(--color-text-secondary)">
+            See how we replace a damaged HDMI socket in our own workshop.
+          </p>
+          <Button href={hdmi.video} variant="outline" external class="mt-4">Watch on YouTube</Button>
+        </section>
+      )}
 
       <!-- Back link -->
       <div class="mt-8 flex flex-wrap gap-4 items-center justify-between reveal">
