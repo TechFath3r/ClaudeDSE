@@ -10,6 +10,7 @@ import PriceDisplay from '@components/repairs/PriceDisplay.astro';
 import { getAllCategories, hasDevices } from '@/lib/repairs';
 import type { Category, Device } from '@/lib/repairs';
 import { getRepairBookingOptions } from '@/lib/booking';
+import { consoleHdmiModels } from '@/lib/console-hdmi';
 
 export function getStaticPaths() {
   const categories = getAllCategories();
@@ -71,6 +72,9 @@ function groupDevices(category: Category): DeviceGroup[] {
 }
 
 const deviceGroups = showDevices ? groupDevices(category) : [];
+const featuredHdmiModels = category.slug === 'game-consoles'
+  ? consoleHdmiModels.filter((model) => category.devices?.some((device) => device.slug === model.slug))
+  : [];
 
 // Flat categories (no per-device pages) act as their own device for booking.
 const flatBookingCtx = {
@@ -111,6 +115,26 @@ const flatBookingCtx = {
           </p>
         ))}
       </div>
+    )}
+
+    {featuredHdmiModels.length > 0 && (
+      <section aria-labelledby="featured-hdmi-title" class="max-w-3xl mx-auto mb-8 rounded-xl bg-(--color-bg-secondary)/50 p-5 sm:p-6">
+        <h2 id="featured-hdmi-title" class="font-(family-name:--font-heading) text-xl font-bold text-(--color-text-primary)">
+          Xbox and PlayStation HDMI port repairs
+        </h2>
+        <p class="mt-2 text-sm leading-relaxed text-(--color-text-secondary)">
+          Looking for console HDMI repair near Spalding? Choose your model for prices and booking at our Pinchbeck workshop.
+        </p>
+        <ul class="mt-4 grid gap-2 sm:grid-cols-3">
+          {featuredHdmiModels.map((model) => (
+            <li>
+              <a href={`/repairs/${category.slug}/${model.slug}/`} class="block rounded-lg bg-(--color-bg-primary) px-4 py-3 text-sm font-semibold text-(--color-brand) hover:underline">
+                {model.name} HDMI repair
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
     )}
 
     {showDevices ? (
